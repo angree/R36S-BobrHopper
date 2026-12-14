@@ -39,6 +39,13 @@ ACCENTS = {
     "stroke": [(50, 75, 150, 125), (100, 125, 200, 175)],
     # Spanish (the fourth language set): the tilde of Ñ, a wave on the 50-unit grid - low, high, low, high
     "tilde": [(0, 275, 50, 325), (50, 325, 125, 375), (125, 275, 200, 325), (200, 325, 250, 375)],
+    # Italian, German, French, Portuguese and Dutch (O26): the acute mirrored, two dots, a hat, and a hook under the
+    # letter's middle - all on the same 50-unit grid
+    "grave": [(25, 325, 125, 375), (75, 275, 175, 325)],
+    # the dots sit a step higher than the other accents: at 6 px touching the letter turned Ä into an H
+    "diaeresis": [(0, 300, 100, 400), (150, 300, 250, 400)],
+    "circumflex": [(0, 275, 50, 325), (50, 325, 200, 375), (200, 275, 250, 325)],
+    "cedilla": [(100, -50, 150, 0), (50, -100, 150, -50)],
 }
 POLISH = {
     "Ą": ("A", "ogonek"), "Ć": ("C", "acute"), "Ę": ("E", "ogonek"), "Ł": ("L", "stroke"), "Ń": ("N", "acute"),
@@ -48,6 +55,15 @@ POLISH = {
     # Spanish, drawn the same way (Ó is already here): á é í ú ñ
     "Á": ("A", "acute"), "É": ("E", "acute"), "Í": ("I", "acute"), "Ú": ("U", "acute"), "Ñ": ("N", "tilde"),
     "á": ("a", "acute"), "é": ("e", "acute"), "í": ("i", "acute"), "ú": ("u", "acute"), "ñ": ("n", "tilde"),
+    # O26: Italian, German, French, Portuguese, Dutch - in the order of engine/assets.h kPolishLetters
+    "À": ("A", "grave"), "È": ("E", "grave"), "Ì": ("I", "grave"), "Ò": ("O", "grave"), "Ù": ("U", "grave"),
+    "Ä": ("A", "diaeresis"), "Ö": ("O", "diaeresis"), "Ü": ("U", "diaeresis"), "Ë": ("E", "diaeresis"),
+    "Â": ("A", "circumflex"), "Ê": ("E", "circumflex"), "Ô": ("O", "circumflex"), "Û": ("U", "circumflex"),
+    "Ç": ("C", "cedilla"), "Ã": ("A", "tilde"), "Õ": ("O", "tilde"),
+    "à": ("a", "grave"), "è": ("e", "grave"), "ì": ("i", "grave"), "ò": ("o", "grave"), "ù": ("u", "grave"),
+    "ä": ("a", "diaeresis"), "ö": ("o", "diaeresis"), "ü": ("u", "diaeresis"), "ë": ("e", "diaeresis"),
+    "â": ("a", "circumflex"), "ê": ("e", "circumflex"), "ô": ("o", "circumflex"), "û": ("u", "circumflex"),
+    "ç": ("c", "cedilla"), "ã": ("a", "tilde"), "õ": ("o", "tilde"),
 }
 # punctuation: (ink width, rectangles from x = 0). A letter's ink ends 50 units before its advance, so punctuation is
 # drawn 50 units in from the pen and its advance leaves 50 after it: both neighbours then keep the letters' own gap

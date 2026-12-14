@@ -26,6 +26,7 @@
 #include "game/script.h"
 #include "game/smoke_bot.h"
 #include "ui/hud.h"
+#include "ui/lang.h"
 #include "ui/screens.h"
 
 using namespace cr;
@@ -95,6 +96,7 @@ int main(int argc, char **argv)
         else if (a == "--small-raster") sw::detail::gSmallTrianglePixels = std::atoi(next().c_str());
         else if (a == "--pause-at") pauseAt = std::atol(next().c_str());
         else if (a == "--settings-at") settingsAt = std::atol(next().c_str());
+        else if (a == "--lang") cr::lang::set(std::atoi(next().c_str())); // O26: screenshots in every language
         else if (a == "--shot-dir") shotDir = next();
         else if (a == "--shot-prefix") shotPrefix = next();
         else if (a == "--size") std::sscanf(next().c_str(), "%dx%d", &width, &height);
