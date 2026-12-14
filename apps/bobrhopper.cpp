@@ -47,6 +47,19 @@ using namespace cr;
 
 namespace {
 
+// O23: the devices this build offers, in the order the settings screen steps through them. They are Input's devices
+// 1..6 (playerDevice adds the one), and a single player still reads all of them at once. PAD LEFT / PAD RIGHT are the
+// two halves of the first pad (src/engine/input.h): two players on the R36S's own controls.
+const char *const kControlNames[] = {"ARROWS", "WSAD", "PAD 1", "PAD 2", "PAD LEFT", "PAD RIGHT"};
+const int kControlCount = int(sizeof(kControlNames) / sizeof(kControlNames[0]));
+
+// the R36S build (and anything else running it on aarch64 Linux): a handheld whose one pad is its built-in controls
+#if defined(__linux__) && defined(__aarch64__)
+const bool kConsole = true;
+#else
+const bool kConsole = false;
+#endif
+
 struct Options {
     std::string video;           // --video DIR: record the game (30 fps video + sound) into DIR/bobrhopper_<time>.mp4
     uint32_t seed = 0;
@@ -265,9 +278,7 @@ int main(int argc, char **argv)
                 if (!item.empty()) opt.shotSteps.push_back(std::atol(item.c_str()));
         }
     }
-#if defined(__linux__) && defined(__aarch64__)
-    if (!opt.hidden && !opt.headless) opt.fullscreen = true;
-#endif
+    if (kConsole && !opt.hidden && !opt.headless) opt.fullscreen = true;
     if ((opt.hidden && !opt.realtime) || opt.headless) opt.fast = true;
     if (!opt.scenario.empty()) {
         // build/trace_scenarios.txt: name|seed|steps|script (repo checkout, or next to out/pc/)
@@ -374,9 +385,11 @@ int main(int argc, char **argv)
     }
     // O23: how many play, and the device each of them uses (the names are kControlNames below)
     userSettings.players = std::max(1, std::min(2, conf.getInt("players", 1)));
-    userSettings.control[0] = std::max(0, std::min(3, conf.getInt("control_p1", 0)));
-    userSettings.control[1] = std::max(0, std::min(3, conf.getInt("control_p2", 1)));
+    userSettings.control[0] = std::max(0, std::min(kControlCount - 1, conf.getInt("control_p1", 0)));
+    userSettings.control[1] = std::max(0, std::min(kControlCount - 1, conf.getInt("control_p2", 1)));
     userSettings.askPlayers = conf.getInt("ask_players", 0) != 0;
+    bool autoControls = false; // the devices below were picked by the game, not by the player
+    int autoControl[2] = {0, 1};
     userSettings.infiniteRespawn = conf.getInt("infinite_respawn", 0) != 0;
     userSettings.night = std::max(0, std::min(3, conf.getInt("night_mode", 0)));
     {
@@ -412,6 +425,11 @@ int main(int argc, char **argv)
         conf.setInt("players", userSettings.players);
         conf.setInt("control_p1", userSettings.control[0]);
         conf.setInt("control_p2", userSettings.control[1]);
+        // still the game's own pick: it is picked again at the next start (a pad plugged in or taken out)
+        conf.setInt("control_auto", autoControls && userSettings.control[0] == autoControl[0] &&
+                                            userSettings.control[1] == autoControl[1]
+                                        ? 1
+                                        : 0);
         conf.setInt("ask_players", userSettings.askPlayers ? 1 : 0);
         conf.setInt("infinite_respawn", userSettings.infiniteRespawn ? 1 : 0);
         conf.setInt("night_mode", userSettings.night);
@@ -419,18 +437,26 @@ int main(int argc, char **argv)
     };
     applySettings();
     screens.settings = &userSettings;
-    // O23: the devices this build offers, in the order the settings screen steps through them. They are Input's
-    // devices 1..3 (playerDevice adds the one), and a single player still reads all of them at once.
-    static const char *const kControlNames[] = {"ARROWS", "WSAD", "PAD 1", "PAD 2"};
     screens.controlNames = kControlNames;
     screens.homeSettings = true; // a third bar on the title: SETTINGS (the author: more intuitive than Select)
-    screens.controlCount = 4;
+    screens.controlCount = kControlCount;
     // Defaults that suit the machine the game is actually on. A console with two pads should hand one to each
-    // player without anybody visiting this screen first; a PC with no pad splits the keyboard instead.
-    if (conf.getInt("control_p1", -1) < 0) { // nothing saved yet: pick from the machine
+    // player without anybody visiting this screen first; a console with ONE pad (the R36S's built-in controls)
+    // splits it - d-pad and left stick for player one, right stick and face buttons for player two; a PC with one pad
+    // gives player two the arrows, and with none it splits the keyboard.
+    // control_auto marks a choice the game made itself. Configs from before the split pad (no control_auto) that
+    // still hold the old one-pad default (PAD 1 + ARROWS - player two had nothing to play with on a console) are
+    // picked again; anything the player chose by hand is left alone.
+    const bool oldOnePadDefault = kConsole && conf.getInt("control_auto", -1) < 0 &&
+                                  conf.getInt("control_p1", -1) == 2 && conf.getInt("control_p2", -1) == 0;
+    if (conf.getInt("control_p1", -1) < 0 || conf.getInt("control_auto", 0) == 1 || oldOnePadDefault) {
         const int pads = input.padCount();
-        userSettings.control[0] = pads >= 1 ? 2 : 0;          // PAD 1, else the arrows
-        userSettings.control[1] = pads >= 2 ? 3 : (pads >= 1 ? 0 : 1); // PAD 2, else the arrows, else WSAD
+        const bool split = kConsole && pads == 1;
+        userSettings.control[0] = pads >= 2 ? 2 : split ? 4 : pads == 1 ? 2 : 0; // PAD 1 / PAD LEFT / ARROWS
+        userSettings.control[1] = pads >= 2 ? 3 : split ? 5 : pads == 1 ? 0 : 1; // PAD 2 / PAD RIGHT / ARROWS / WSAD
+        autoControls = true;
+        autoControl[0] = userSettings.control[0];
+        autoControl[1] = userSettings.control[1];
         logf("input: %d pad(s) - player one on %s, player two on %s", pads, kControlNames[userSettings.control[0]],
              kControlNames[userSettings.control[1]]);
     }

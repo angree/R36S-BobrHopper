@@ -3,7 +3,7 @@
 A hopping game for the **R36S** handheld and other ArkOS devices: a native C++17 build on SDL2 and OpenGL ES 2,
 640×480, installed through the console's Ports menu.
 
-Current build: **v029**.
+Current build: **v030**.
 
 ![the game](docs/screenshot.png)
 
@@ -27,7 +27,7 @@ artwork and its own sounds. See [NOTICE.md](NOTICE.md).
   other's head, and a player who dies comes back on its partner's head a couple of seconds later. Land on the
   other player and you stand on its head until it hops away, and every row then offers at least two ways
   through. The view widens by itself; here that is only a camera scale, so nothing extra is loaded.
-  Player two needs a second pad; SDL tells the two apart by themselves.
+  Both can share the console's own controls (left half and right half of the pad), or use a pad each.
 - **A difficulty curve that keeps going.** The first rows are gentle for small children; from 150 points the
   *slowest* traffic, logs and railroad spacing are cut away one layer at a time, and the minimum number of
   dangerous rows in a row keeps climbing with no ceiling (`src/game/difficulty.h`).
@@ -62,7 +62,7 @@ fails the build if that ever stops being true.
 Package it for a card:
 
 ```sh
-powershell -File tools/package_r36s.ps1 -Version v029   # -> out/package/BobrHopper-R36S-v029.zip
+powershell -File tools/package_r36s.ps1 -Version v030   # -> out/package/BobrHopper-R36S-v030.zip
 ```
 
 ## Installing on the console
@@ -82,14 +82,17 @@ Then **Ports → BobrHopper** in the console's menu. Settings and the best score
 **Controls:** D-pad hops (on release, like the original), A hops forward / starts a new game, Start pauses,
 Select opens the settings, Select + Start quits, Select + L shows the frame counter.
 
-**Two players:** Settings → *Players: 2*, then a device for each of them. The settings list scrolls now that it no
-longer fits on one screen. Player two needs a **second controller**: the console's built-in controls are one pad,
-and the two are told apart by the instance id SDL puts on every event. The game reports what it found in one line
-of `ports/bobrhopper/bobrhopper-launcher.log`:
+**Two players:** Settings → *Players: 2*. Two people can share the console's own controls: player one hops with
+the D-pad or the left stick, player two with the **right stick or the four face buttons** as directions, by their
+position (X up, B down, Y left, A right). The face buttons are directions only while the game is played; every menu
+reads A and B as before. Those are the devices *PAD LEFT* and *PAD RIGHT*, and with one pad they are the default.
+A **second controller** plugged in gets one whole pad per player instead (*PAD 1* and *PAD 2*); SDL tells the two
+apart by the instance id on every event. The game reports what it found in one line of
+`ports/bobrhopper/bobrhopper-launcher.log`:
 
-    input: 2 pad(s) - player one on PAD 1, player two on PAD 2
+    input: 1 pad(s) - player one on PAD LEFT, player two on PAD RIGHT
 
-and picks its defaults from that number, so with one pad nothing changes.
+A choice made by hand in the settings is kept.
 
 The launcher runs the game natively first (SDL2 KMSDRM + GLES2) and falls back to PortMaster's WestonPack
 runtime only if the video setup fails; the working mode is remembered in `conf/video_mode`. There is no
