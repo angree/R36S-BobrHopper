@@ -46,6 +46,11 @@ ACCENTS = {
     "diaeresis": [(0, 300, 100, 400), (150, 300, 250, 400)],
     "circumflex": [(0, 275, 50, 325), (50, 325, 200, 375), (200, 275, 250, 325)],
     "cedilla": [(100, -50, 150, 0), (50, -100, 150, -50)],
+    # Turkish, Swedish and Czech (O27): the háček is the circumflex upside down, the breve a flatter cup, the ring a
+    # 3x3 square with a hole (the smallest ring that survives 6 px)
+    "caron": [(0, 325, 50, 375), (50, 275, 200, 325), (200, 325, 250, 375)],
+    "breve": [(0, 300, 50, 400), (50, 275, 200, 325), (200, 300, 250, 400)],
+    "ring": [(50, 275, 200, 325), (50, 375, 200, 425), (50, 325, 100, 375), (150, 325, 200, 375)],
 }
 POLISH = {
     "Ą": ("A", "ogonek"), "Ć": ("C", "acute"), "Ę": ("E", "ogonek"), "Ł": ("L", "stroke"), "Ń": ("N", "acute"),
@@ -64,6 +69,14 @@ POLISH = {
     "ä": ("a", "diaeresis"), "ö": ("o", "diaeresis"), "ü": ("u", "diaeresis"), "ë": ("e", "diaeresis"),
     "â": ("a", "circumflex"), "ê": ("e", "circumflex"), "ô": ("o", "circumflex"), "û": ("u", "circumflex"),
     "ç": ("c", "cedilla"), "ã": ("a", "tilde"), "õ": ("o", "tilde"),
+    # O27: Turkish, Swedish, Czech - in the order of engine/assets.h kPolishLetters. Turkish text is written in
+    # capitals (the font has no lower case of its own), so it needs İ but no dotless ı.
+    "İ": ("I", "dot"), "Ğ": ("G", "breve"), "Ş": ("S", "cedilla"), "Å": ("A", "ring"), "Ů": ("U", "ring"),
+    "Ý": ("Y", "acute"), "Č": ("C", "caron"), "Ď": ("D", "caron"), "Ě": ("E", "caron"), "Ň": ("N", "caron"),
+    "Ř": ("R", "caron"), "Š": ("S", "caron"), "Ť": ("T", "caron"), "Ž": ("Z", "caron"),
+    "ğ": ("g", "breve"), "ş": ("s", "cedilla"), "å": ("a", "ring"), "ů": ("u", "ring"), "ý": ("y", "acute"),
+    "č": ("c", "caron"), "ď": ("d", "caron"), "ě": ("e", "caron"), "ň": ("n", "caron"), "ř": ("r", "caron"),
+    "š": ("s", "caron"), "ť": ("t", "caron"), "ž": ("z", "caron"),
 }
 # punctuation: (ink width, rectangles from x = 0). A letter's ink ends 50 units before its advance, so punctuation is
 # drawn 50 units in from the pen and its advance leaves 50 after it: both neighbours then keep the letters' own gap
@@ -154,6 +167,13 @@ def bake(ttf, size, dst):
         img, box = ink(font, shape, size)
         if ch in POLISH:
             mark, mark_box = ink(font, accent_chars[POLISH[ch][1]], size)
+            # O27: the dot over a narrow letter (İ) is centred on the letter's ink; where the 250-unit box puts it, it
+            # hung right of the stem and İ read as I'. Only the dot: a centred acute turned Í into a T at 6 px.
+            letter_ink, mark_ink = img.getbbox(), mark.getbbox()
+            if POLISH[ch] in (("I", "dot"), ("i", "dot")) and letter_ink and mark_ink:
+                dx = ((letter_ink[0] + letter_ink[2]) - (mark_ink[0] + mark_ink[2])) // 2
+                mark = mark.transform(mark.size, Image.AFFINE, (1, 0, -dx, 0, 1, 0))
+                mark_box = (mark_box[0] + dx, mark_box[1], mark_box[2] + dx, mark_box[3])
             img = ImageChops.lighter(img, mark)
             box = (min(box[0], mark_box[0]), min(box[1], mark_box[1]), max(box[2], mark_box[2]), max(box[3], mark_box[3]))
         if box is None:
