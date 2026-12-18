@@ -16,7 +16,7 @@ chars=['BRENT VATNE','AVOCODER','WHEELER','PALMER','JUWAN']
 pairs=[('Players',['TwoPlayers','OnePlayer','AskOnStart']),('ControlP1','PADS'),('ControlP2','PADS'),('Respawn',['On','Off']),
        ('Sounds',['10']),('Music',['10']),('View',['Normal','Wide']),('Language','LANG'),('Character',['CharBeaver','CharChicken','CharBacon']+chars),
        ('Shadows',['Full','Simple','Off']),('FpsCounter',['On','Off']),('NightMode',['Off','4200 K']),('ScreenShape',['ShapeFull','ShapeNarrow','ShapePhone'])]
-code=['EN','PL','ES','LA','IT','DE','FR','PT','NL','TR','ID','SV','CS']
+code=['EN','PL','ES','LA','IT','DE','FR','PT','NL','TR','ID','SV','CS','FIL','FI','HU']
 for fname,(g,avail) in fonts.items():
     W=lambda t:sum(g.get(ord(c.upper()),g.get(ord(c),0)) for c in t)
     gap=avail//28  # one space-ish

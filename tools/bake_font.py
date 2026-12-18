@@ -51,6 +51,8 @@ ACCENTS = {
     "caron": [(0, 325, 50, 375), (50, 275, 200, 325), (200, 325, 250, 375)],
     "breve": [(0, 300, 50, 400), (50, 275, 200, 325), (200, 300, 250, 400)],
     "ring": [(50, 275, 200, 325), (50, 375, 200, 425), (50, 325, 100, 375), (150, 325, 200, 375)],
+    # Hungarian (O28): two acutes side by side, each one step of the 50-unit grid
+    "doubleacute": [(0, 300, 50, 350), (50, 350, 100, 400), (150, 300, 200, 350), (200, 350, 250, 400)],
 }
 POLISH = {
     "Ą": ("A", "ogonek"), "Ć": ("C", "acute"), "Ę": ("E", "ogonek"), "Ł": ("L", "stroke"), "Ń": ("N", "acute"),
@@ -77,6 +79,8 @@ POLISH = {
     "ğ": ("g", "breve"), "ş": ("s", "cedilla"), "å": ("a", "ring"), "ů": ("u", "ring"), "ý": ("y", "acute"),
     "č": ("c", "caron"), "ď": ("d", "caron"), "ě": ("e", "caron"), "ň": ("n", "caron"), "ř": ("r", "caron"),
     "š": ("s", "caron"), "ť": ("t", "caron"), "ž": ("z", "caron"),
+    # O28: Hungarian (Filipino and Finnish need nothing new)
+    "Ő": ("O", "doubleacute"), "Ű": ("U", "doubleacute"), "ő": ("o", "doubleacute"), "ű": ("u", "doubleacute"),
 }
 # punctuation: (ink width, rectangles from x = 0). A letter's ink ends 50 units before its advance, so punctuation is
 # drawn 50 units in from the pen and its advance leaves 50 after it: both neighbours then keep the letters' own gap
