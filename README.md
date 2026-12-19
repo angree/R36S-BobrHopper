@@ -3,7 +3,7 @@
 A hopping game for the **R36S** handheld and other ArkOS devices: a native C++17 build on SDL2 and OpenGL ES 2,
 640×480, installed through the console's Ports menu.
 
-Current build: **v033**.
+Current build: **v034**.
 
 ![the game](docs/screenshot.png)
 
@@ -35,8 +35,9 @@ artwork and its own sounds. See [NOTICE.md](NOTICE.md).
 - **Our own hero and artwork:** a voxel beaver (`tools/make_beaver.py`) as the default character, the chicken
   kept as an alternative, an isometric wordmark (`tools/make_logo.py`), and **every sound effect replaced** with
   our own recordings and generated takes.
-- **Sixteen languages**, chosen in the settings: English, Polish, Spanish, Italian, German, French, Portuguese
-  (Brazilian), Dutch, Turkish, Indonesian, Swedish, Czech, Filipino, Finnish, Hungarian - and Latin, for fun. The pixel font carries every accent
+- **Seventeen languages**, chosen in the settings: English, Polish, Spanish, Italian, German, French, Portuguese
+  (Brazilian), Dutch, Turkish, Indonesian, Swedish, Czech, Filipino, Finnish, Hungarian, Swahili - and Latin, for
+  fun. The pixel font carries every accent
   they need.
 - Fixes to behaviour the original shares with its own source: a chain of fast hops could carry the hero over a
   river or a railway. Each fix has a check script in `build/`.
@@ -64,7 +65,7 @@ fails the build if that ever stops being true.
 Package it for a card:
 
 ```sh
-powershell -File tools/package_r36s.ps1 -Version v033   # -> out/package/BobrHopper-R36S-v033.zip
+powershell -File tools/package_r36s.ps1 -Version v034   # -> out/package/BobrHopper-R36S-v034.zip
 ```
 
 ## Installing on the console
